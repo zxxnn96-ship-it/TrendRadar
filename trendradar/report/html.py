@@ -40,31 +40,106 @@ def render_html_content(
     <html>
     <head>
         <meta charset="UTF-8">
+        <script>
+            (function () {
+                try {
+                    var stored = localStorage.getItem('trendradar-theme');
+                    var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                    document.documentElement.setAttribute('data-theme', theme);
+                } catch (e) {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+            })();
+        </script>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>热点新闻分析</title>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
         <style>
+            :root {
+                color-scheme: light;
+                --bg-page: #fafafa;
+                --bg-container: #ffffff;
+                --bg-footer: #f8f9fa;
+                --bg-badge: #f8f9fa;
+                --bg-error: #fef2f2;
+                --border-error: #fecaca;
+                --border-default: #f0f0f0;
+                --border-subtle: #f5f5f5;
+                --border-footer: #e5e7eb;
+                --text-heading: #1a1a1a;
+                --text-body: #333333;
+                --text-secondary: #666666;
+                --text-muted: #999999;
+                --text-project: #374151;
+                --color-link: #2563eb;
+                --color-link-visited: #7c3aed;
+                --color-hot: #dc2626;
+                --color-warm: #ea580c;
+                --color-count: #059669;
+                --color-error-title: #dc2626;
+                --color-error-text: #991b1b;
+                --badge-default-bg: #6b7280;
+                --badge-top-bg: #dc2626;
+                --badge-high-bg: #ea580c;
+                --header-grad-start: #4f46e5;
+                --header-grad-end: #7c3aed;
+                --shadow-container: rgba(0, 0, 0, 0.06);
+            }
+
+            [data-theme="dark"] {
+                color-scheme: dark;
+                --bg-page: #0d1117;
+                --bg-container: #161b22;
+                --bg-footer: #10141c;
+                --bg-badge: #21262d;
+                --bg-error: #2d1416;
+                --border-error: #6e2c2c;
+                --border-default: #30363d;
+                --border-subtle: #262b33;
+                --border-footer: #30363d;
+                --text-heading: #e6edf3;
+                --text-body: #c9d1d9;
+                --text-secondary: #9198a1;
+                --text-muted: #7d8590;
+                --text-project: #c9d1d9;
+                --color-link: #818cf8;
+                --color-link-visited: #c4b5fd;
+                --color-hot: #f87171;
+                --color-warm: #fb923c;
+                --color-count: #34d399;
+                --color-error-title: #f87171;
+                --color-error-text: #ffa8a8;
+                --badge-default-bg: #6e7681;
+                --badge-top-bg: #dc2626;
+                --badge-high-bg: #d97706;
+                --header-grad-start: #4338ca;
+                --header-grad-end: #6d28d9;
+                --shadow-container: rgba(0, 0, 0, 0.5);
+            }
+
             * { box-sizing: border-box; }
             body {
                 font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
                 margin: 0;
                 padding: 16px;
-                background: #fafafa;
-                color: #333;
+                background: var(--bg-page);
+                color: var(--text-body);
                 line-height: 1.5;
+                transition: background-color 0.2s ease, color 0.2s ease;
             }
 
             .container {
                 max-width: 600px;
                 margin: 0 auto;
-                background: white;
+                background: var(--bg-container);
                 border-radius: 12px;
                 overflow: hidden;
-                box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+                box-shadow: 0 2px 16px var(--shadow-container);
+                transition: background-color 0.2s ease;
             }
 
             .header {
-                background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+                background: linear-gradient(135deg, var(--header-grad-start) 0%, var(--header-grad-end) 100%);
                 color: white;
                 padding: 32px 24px;
                 text-align: center;
@@ -106,6 +181,68 @@ def render_html_content(
             .save-btn:disabled {
                 opacity: 0.6;
                 cursor: not-allowed;
+            }
+
+            .theme-toggle-wrap {
+                position: absolute;
+                top: 16px;
+                left: 16px;
+            }
+
+            .theme-toggle {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: rgba(255, 255, 255, 0.2);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                color: white;
+                padding: 6px 10px;
+                border-radius: 999px;
+                cursor: pointer;
+                font-size: 13px;
+                transition: all 0.2s ease;
+                backdrop-filter: blur(10px);
+            }
+
+            .theme-toggle:hover {
+                background: rgba(255, 255, 255, 0.3);
+                border-color: rgba(255, 255, 255, 0.5);
+            }
+
+            .theme-toggle-icon {
+                font-size: 13px;
+                line-height: 1;
+                transition: opacity 0.2s ease;
+            }
+
+            .theme-toggle-icon.sun { opacity: 1; }
+            .theme-toggle-icon.moon { opacity: 0.5; }
+            [data-theme="dark"] .theme-toggle-icon.sun { opacity: 0.5; }
+            [data-theme="dark"] .theme-toggle-icon.moon { opacity: 1; }
+
+            .theme-toggle-track {
+                position: relative;
+                width: 34px;
+                height: 18px;
+                background: rgba(255, 255, 255, 0.25);
+                border-radius: 999px;
+                flex-shrink: 0;
+            }
+
+            .theme-toggle-thumb {
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                background: #ffffff;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+                transition: transform 0.2s ease;
+            }
+
+            [data-theme="dark"] .theme-toggle-thumb {
+                transform: translateX(16px);
             }
 
             .header-title {
@@ -156,7 +293,7 @@ def render_html_content(
                 justify-content: space-between;
                 margin-bottom: 20px;
                 padding-bottom: 8px;
-                border-bottom: 1px solid #f0f0f0;
+                border-bottom: 1px solid var(--border-default);
             }
 
             .word-info {
@@ -168,27 +305,27 @@ def render_html_content(
             .word-name {
                 font-size: 17px;
                 font-weight: 600;
-                color: #1a1a1a;
+                color: var(--text-heading);
             }
 
             .word-count {
-                color: #666;
+                color: var(--text-secondary);
                 font-size: 13px;
                 font-weight: 500;
             }
 
-            .word-count.hot { color: #dc2626; font-weight: 600; }
-            .word-count.warm { color: #ea580c; font-weight: 600; }
+            .word-count.hot { color: var(--color-hot); font-weight: 600; }
+            .word-count.warm { color: var(--color-warm); font-weight: 600; }
 
             .word-index {
-                color: #999;
+                color: var(--text-muted);
                 font-size: 12px;
             }
 
             .news-item {
                 margin-bottom: 20px;
                 padding: 16px 0;
-                border-bottom: 1px solid #f5f5f5;
+                border-bottom: 1px solid var(--border-subtle);
                 position: relative;
                 display: flex;
                 gap: 12px;
@@ -214,13 +351,13 @@ def render_html_content(
             }
 
             .news-number {
-                color: #999;
+                color: var(--text-muted);
                 font-size: 13px;
                 font-weight: 600;
                 min-width: 20px;
                 text-align: center;
                 flex-shrink: 0;
-                background: #f8f9fa;
+                background: var(--bg-badge);
                 border-radius: 50%;
                 width: 24px;
                 height: 24px;
@@ -250,14 +387,14 @@ def render_html_content(
             }
 
             .source-name {
-                color: #666;
+                color: var(--text-secondary);
                 font-size: 12px;
                 font-weight: 500;
             }
 
             .rank-num {
                 color: #fff;
-                background: #6b7280;
+                background: var(--badge-default-bg);
                 font-size: 10px;
                 font-weight: 700;
                 padding: 2px 6px;
@@ -266,16 +403,16 @@ def render_html_content(
                 text-align: center;
             }
 
-            .rank-num.top { background: #dc2626; }
-            .rank-num.high { background: #ea580c; }
+            .rank-num.top { background: var(--badge-top-bg); }
+            .rank-num.high { background: var(--badge-high-bg); }
 
             .time-info {
-                color: #999;
+                color: var(--text-muted);
                 font-size: 11px;
             }
 
             .count-info {
-                color: #059669;
+                color: var(--color-count);
                 font-size: 11px;
                 font-weight: 500;
             }
@@ -283,12 +420,12 @@ def render_html_content(
             .news-title {
                 font-size: 15px;
                 line-height: 1.4;
-                color: #1a1a1a;
+                color: var(--text-heading);
                 margin: 0;
             }
 
             .news-link {
-                color: #2563eb;
+                color: var(--color-link);
                 text-decoration: none;
             }
 
@@ -297,17 +434,17 @@ def render_html_content(
             }
 
             .news-link:visited {
-                color: #7c3aed;
+                color: var(--color-link-visited);
             }
 
             .new-section {
                 margin-top: 40px;
                 padding-top: 24px;
-                border-top: 2px solid #f0f0f0;
+                border-top: 2px solid var(--border-default);
             }
 
             .new-section-title {
-                color: #1a1a1a;
+                color: var(--text-heading);
                 font-size: 16px;
                 font-weight: 600;
                 margin: 0 0 20px 0;
@@ -318,12 +455,12 @@ def render_html_content(
             }
 
             .new-source-title {
-                color: #666;
+                color: var(--text-secondary);
                 font-size: 13px;
                 font-weight: 500;
                 margin: 0 0 12px 0;
                 padding-bottom: 6px;
-                border-bottom: 1px solid #f5f5f5;
+                border-bottom: 1px solid var(--border-subtle);
             }
 
             .new-item {
@@ -331,7 +468,7 @@ def render_html_content(
                 align-items: center;
                 gap: 12px;
                 padding: 8px 0;
-                border-bottom: 1px solid #f9f9f9;
+                border-bottom: 1px solid var(--border-subtle);
             }
 
             .new-item:last-child {
@@ -339,13 +476,13 @@ def render_html_content(
             }
 
             .new-item-number {
-                color: #999;
+                color: var(--text-muted);
                 font-size: 12px;
                 font-weight: 600;
                 min-width: 18px;
                 text-align: center;
                 flex-shrink: 0;
-                background: #f8f9fa;
+                background: var(--bg-badge);
                 border-radius: 50%;
                 width: 20px;
                 height: 20px;
@@ -356,7 +493,7 @@ def render_html_content(
 
             .new-item-rank {
                 color: #fff;
-                background: #6b7280;
+                background: var(--badge-default-bg);
                 font-size: 10px;
                 font-weight: 700;
                 padding: 3px 6px;
@@ -366,8 +503,8 @@ def render_html_content(
                 flex-shrink: 0;
             }
 
-            .new-item-rank.top { background: #dc2626; }
-            .new-item-rank.high { background: #ea580c; }
+            .new-item-rank.top { background: var(--badge-top-bg); }
+            .new-item-rank.high { background: var(--badge-high-bg); }
 
             .new-item-content {
                 flex: 1;
@@ -377,20 +514,20 @@ def render_html_content(
             .new-item-title {
                 font-size: 14px;
                 line-height: 1.4;
-                color: #1a1a1a;
+                color: var(--text-heading);
                 margin: 0;
             }
 
             .error-section {
-                background: #fef2f2;
-                border: 1px solid #fecaca;
+                background: var(--bg-error);
+                border: 1px solid var(--border-error);
                 border-radius: 8px;
                 padding: 16px;
                 margin-bottom: 24px;
             }
 
             .error-title {
-                color: #dc2626;
+                color: var(--color-error-title);
                 font-size: 14px;
                 font-weight: 600;
                 margin: 0 0 8px 0;
@@ -403,7 +540,7 @@ def render_html_content(
             }
 
             .error-item {
-                color: #991b1b;
+                color: var(--color-error-text);
                 font-size: 13px;
                 padding: 2px 0;
                 font-family: 'SF Mono', Consolas, monospace;
@@ -412,32 +549,32 @@ def render_html_content(
             .footer {
                 margin-top: 32px;
                 padding: 20px 24px;
-                background: #f8f9fa;
-                border-top: 1px solid #e5e7eb;
+                background: var(--bg-footer);
+                border-top: 1px solid var(--border-footer);
                 text-align: center;
             }
 
             .footer-content {
                 font-size: 13px;
-                color: #6b7280;
+                color: var(--text-secondary);
                 line-height: 1.6;
             }
 
             .footer-link {
-                color: #4f46e5;
+                color: var(--header-grad-start);
                 text-decoration: none;
                 font-weight: 500;
                 transition: color 0.2s ease;
             }
 
             .footer-link:hover {
-                color: #7c3aed;
+                color: var(--header-grad-end);
                 text-decoration: underline;
             }
 
             .project-name {
                 font-weight: 600;
-                color: #374151;
+                color: var(--text-project);
             }
 
             @media (max-width: 480px) {
@@ -451,6 +588,12 @@ def render_html_content(
                 .news-item { gap: 8px; }
                 .new-item { gap: 8px; }
                 .news-number { width: 20px; height: 20px; font-size: 12px; }
+                .theme-toggle-wrap {
+                    position: static;
+                    display: flex;
+                    justify-content: center;
+                    margin-bottom: 12px;
+                }
                 .save-buttons {
                     position: static;
                     margin-bottom: 16px;
@@ -469,6 +612,13 @@ def render_html_content(
     <body>
         <div class="container">
             <div class="header">
+                <div class="theme-toggle-wrap">
+                    <button type="button" class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" role="switch" aria-checked="false" aria-label="切换深色/浅色模式" title="切换深色/浅色模式">
+                        <span class="theme-toggle-icon sun">🌞</span>
+                        <span class="theme-toggle-track"><span class="theme-toggle-thumb"></span></span>
+                        <span class="theme-toggle-icon moon">🌛</span>
+                    </button>
+                </div>
                 <div class="save-buttons">
                     <button class="save-btn" onclick="saveAsImage()">保存为图片</button>
                     <button class="save-btn" onclick="saveAsMultipleImages()">分段保存</button>
@@ -727,7 +877,7 @@ def render_html_content(
     if update_info:
         html += f"""
                     <br>
-                    <span style="color: #ea580c; font-weight: 500;">
+                    <span style="color: var(--color-warm); font-weight: 500;">
                         发现新版本 {update_info['remote_version']}，当前版本 {update_info['current_version']}
                     </span>"""
 
@@ -737,6 +887,29 @@ def render_html_content(
         </div>
 
         <script>
+            function getCanvasBackground() {
+                var value = getComputedStyle(document.documentElement).getPropertyValue('--bg-container');
+                return value ? value.trim() : '#ffffff';
+            }
+
+            function syncThemeToggleUI() {
+                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                var btn = document.getElementById('themeToggleBtn');
+                if (btn) {
+                    btn.setAttribute('aria-checked', isDark ? 'true' : 'false');
+                }
+            }
+
+            function toggleTheme() {
+                var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                var next = isDark ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                try {
+                    localStorage.setItem('trendradar-theme', next);
+                } catch (e) {}
+                syncThemeToggleUI();
+            }
+
             async function saveAsImage() {
                 const button = event.target;
                 const originalText = button.textContent;
@@ -759,7 +932,7 @@ def render_html_content(
                     const container = document.querySelector('.container');
 
                     const canvas = await html2canvas(container, {
-                        backgroundColor: '#ffffff',
+                        backgroundColor: getCanvasBackground(),
                         scale: 1.5,
                         useCORS: true,
                         allowTaint: false,
@@ -982,7 +1155,7 @@ def render_html_content(
 
                         // 使用html2canvas截取特定区域
                         const canvas = await html2canvas(clonedContainer, {
-                            backgroundColor: '#ffffff',
+                            backgroundColor: getCanvasBackground(),
                             scale: scale,
                             useCORS: true,
                             allowTaint: false,
@@ -1041,6 +1214,7 @@ def render_html_content(
 
             document.addEventListener('DOMContentLoaded', function() {
                 window.scrollTo(0, 0);
+                syncThemeToggleUI();
             });
         </script>
     </body>
